@@ -1,7 +1,8 @@
 /**
  * Renders the showcase poster video for Viscose to marketing/showcase/viscose.mp4 and .jpg: the carousel
- * exactly as it ships (the dark room, Rosso in front) at 720 x 960, and the cursor's drop of goo dipping into
- * the front card, opening into VIEW, and pulling back out on a thread of honey that thins and snaps.
+ * exactly as it ships, in its phone layout (360 x 480 CSS px at 2x, so 720 x 960; the dark room, Rosso in front),
+ * and the cursor's drop of goo dipping into the front card, opening into VIEW, and pulling back out on a thread
+ * of honey that thins and snaps.
  *
  *   npm run dev            # in one terminal
  *   npm run clip           # another (CLIP_URL if the dev server is not on :3000)
@@ -21,12 +22,14 @@ const OUT = join(process.cwd(), 'marketing/showcase');
 const WORK = join(OUT, '.frames');
 const NAME = 'viscose';
 const FPS = 30;
-const SIZE = { width: 720, height: 960 };
+// a phone's width (the tight band, <= 640px), drawn at 2x for a 720 x 960 video
+const SIZE = { width: 360, height: 480 };
+const DPR = 2;
 const MAX_BYTES = 1.5 * 1024 * 1024;
 
-// The drop's path, in CSS px and seconds: from the dark under the ring, into the front card, out the same way.
-const REST = [170, 760];
-const CARD = [392, 478];
+// The drop's path, in CSS px and seconds: from the dark under the card's corner, into it, out the same way.
+const REST = [292, 362];
+const CARD = [186, 246];
 const MOVE = 0.8; // seconds to travel in, and out
 const HOLD = 1.2; // seconds in the card, opened into VIEW
 const AFTER = 1.3; // seconds back at rest: the thread snaps, the field settles
@@ -55,7 +58,7 @@ try {
   rmSync(WORK, { recursive: true, force: true });
   mkdirSync(WORK, { recursive: true });
 
-  const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: DPR });
   await page.clock.install();
   await page.goto(URL, { waitUntil: 'networkidle' });
   await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
